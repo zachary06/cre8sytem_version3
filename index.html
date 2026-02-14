@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cre8 Salon Management</title>
+    
+    <!-- Favicon and App Icons -->
+    <link rel="icon" type="image/jpeg" href="logopage.jpg">
+    <link rel="apple-touch-icon" href="logopage.jpg">
+    <link rel="apple-touch-icon" sizes="180x180" href="logopage.jpg">
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="logopage.jpg">
+    <link rel="icon" type="image/jpeg" sizes="16x16" href="logopage.jpg">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cre8 Salon">
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="lucide.min.js"></script>
+</head>
+<body>
+    <!-- Mobile Menu Toggle Button -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle Menu">
+        <i data-lucide="menu"></i>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+        <div class="logo">
+            <img src="logo.png" alt="Cre8 Salon Management Logo">
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="nav-link active" data-section="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+                <li><a href="#" class="nav-link" data-section="customers"><i data-lucide="users"></i><span>Customers</span></a></li>
+                <li><a href="#" class="nav-link" data-section="appointments"><i data-lucide="calendar"></i><span>Appointments</span></a></li>
+                <li><a href="#" class="nav-link" data-section="payment"><i data-lucide="credit-card"></i><span>Payment</span></a></li>
+                <li><a href="#" class="nav-link" data-section="reports"><i data-lucide="bar-chart-3"></i><span>Reports</span></a></li>
+                <li><a href="#" class="nav-link" data-section="services"><i data-lucide="scissors"></i><span>Services</span></a></li>
+                <li><a href="#" class="nav-link" data-section="export"><i data-lucide="download"></i><span>Data Export</span></a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="sidebar-role">Receptionist Panel</span>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="dashboard-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p class="dashboard-date" id="dashboardDate"></p>
+                </div>
+                <button id="closeDayBtnTop" class="btn btn-outline btn-sm close-day-top-btn">
+                    <i data-lucide="moon" class="close-day-icon"></i><span>Close Day</span>
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon appointments">
+                        <i data-lucide="calendar-check"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Today's Appointments</p>
+                        <h3 id="todayAppointments">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon completed">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Completed Services</p>
+                        <h3 id="completedServices">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon sales">
+                        <i data-lucide="dollar-sign"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Total Sales Today</p>
+                        <h3 id="todaySales">$0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon active">
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Active Services</p>
+                        <h3 id="activeServices">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h2>Service Breakdown Today</h2>
+                <div id="serviceBreakdownToday" class="service-breakdown"></div>
+            </div>
+        </section>
+
+        <!-- Customers Section -->
+        <section id="customers" class="content-section">
+            <div class="customers-header">
+                <div>
+                    <h1>Customers</h1>
+                    <p class="customers-count" id="customersCount">0 registered customers</p>
+                </div>
+                <button id="addCustomerBtn" class="btn btn-primary">
+                    <i data-lucide="plus"></i><span>Add Customer</span>
+                </button>
+            </div>
+
+            <div class="search-bar">
+                <i data-lucide="search"></i>
+                <input type="text" id="customerSearch" placeholder="Search by name or contact number...">
+            </div>
+
+            <div class="customer-grid" id="customerGrid">
+                <!-- Customer cards will be added here dynamically -->
+            </div>
+        </section>
+
+        <!-- Appointments Section -->
+        <section id="appointments" class="content-section">
+            <div class="appointments-header">
+                <div>
+                    <h1>Appointments</h1>
+                    <p class="appointments-count" id="appointmentsCount">0 appointments</p>
+                </div>
+                <button id="newAppointmentBtn" class="btn btn-primary">
+                    <i data-lucide="plus"></i><span>New Appointment</span>
+                </button>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">
+                    All <span class="tab-badge" id="badgeAll">0</span>
+                </button>
+                <button class="filter-tab" data-filter="Booked">
+                    Booked <span class="tab-badge" id="badgeBooked">0</span>
+                </button>
+                <button class="filter-tab" data-filter="Ongoing">
+                    Ongoing <span class="tab-badge" id="badgeOngoing">0</span>
+                </button>
+                <button class="filter-tab" data-filter="Done">
+                    Done <span class="tab-badge" id="badgeDone">0</span>
+                </button>
+            </div>
+
+            <div class="appointment-filters">
+                <div class="search-bar">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="appointmentSearch" placeholder="Search by customer name...">
+                </div>
+                <div class="date-filters">
+                    <div class="filter-calendar-wrapper">
+                        <button type="button" class="date-filter-btn" id="filterDateFromBtn">
+                            <span id="filterDateFromText">From Date</span>
+                            <i data-lucide="calendar"></i>
+                        </button>
+                        <div class="filter-calendar" id="filterFromCalendar">
+                            <div class="calendar-header">
+                                <button type="button" class="calendar-nav-btn" onclick="prevFilterFromMonth()">
+                                    <i data-lucide="chevron-left"></i>
+                                </button>
+                                <span class="calendar-month-year" id="filterFromMonthYear">January 2026</span>
+                                <button type="button" class="calendar-nav-btn" onclick="nextFilterFromMonth()">
+                                    <i data-lucide="chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <div class="calendar-weekday">Sun</div>
+                                <div class="calendar-weekday">Mon</div>
+                                <div class="calendar-weekday">Tue</div>
+                                <div class="calendar-weekday">Wed</div>
+                                <div class="calendar-weekday">Thu</div>
+                                <div class="calendar-weekday">Fri</div>
+                                <div class="calendar-weekday">Sat</div>
+                            </div>
+                            <div class="calendar-days" id="filterFromDays"></div>
+                        </div>
+                    </div>
+                    <span class="date-separator">to</span>
+                    <div class="filter-calendar-wrapper">
+                        <button type="button" class="date-filter-btn" id="filterDateToBtn">
+                            <span id="filterDateToText">To Date</span>
+                            <i data-lucide="calendar"></i>
+                        </button>
+                        <div class="filter-calendar" id="filterToCalendar">
+                            <div class="calendar-header">
+                                <button type="button" class="calendar-nav-btn" onclick="prevFilterToMonth()">
+                                    <i data-lucide="chevron-left"></i>
+                                </button>
+                                <span class="calendar-month-year" id="filterToMonthYear">January 2026</span>
+                                <button type="button" class="calendar-nav-btn" onclick="nextFilterToMonth()">
+                                    <i data-lucide="chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <div class="calendar-weekday">Sun</div>
+                                <div class="calendar-weekday">Mon</div>
+                                <div class="calendar-weekday">Tue</div>
+                                <div class="calendar-weekday">Wed</div>
+                                <div class="calendar-weekday">Thu</div>
+                                <div class="calendar-weekday">Fri</div>
+                                <div class="calendar-weekday">Sat</div>
+                            </div>
+                            <div class="calendar-days" id="filterToDays"></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" id="clearFiltersBtn">Clear</button>
+            </div>
+
+            <div class="appointment-cards" id="appointmentCards">
+                <!-- Appointment cards will be added here dynamically -->
+            </div>
+        </section>
+
+        <!-- Payment Section -->
+        <section id="payment" class="content-section">
+            <div class="payment-header">
+                <div>
+                    <h1>Payment & Billing</h1>
+                    <p class="payment-subtitle">Manage payments and view transaction history</p>
+                </div>
+                <div class="payment-filters">
+                    <button class="filter-chip active" data-payment-filter="pending">
+                        <i data-lucide="clock"></i>
+                        <span>Pending</span>
+                    </button>
+                    <button class="filter-chip" data-payment-filter="completed">
+                        <i data-lucide="check-circle"></i>
+                        <span>Completed Today</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Payment Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon pending">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Pending Payments</p>
+                        <h3 id="pendingPaymentsCount">0</h3>
+                        <p class="stat-card-meta" id="pendingPaymentsAmount">$0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon completed">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Completed Today</p>
+                        <h3 id="completedPaymentsCount">0</h3>
+                        <p class="stat-card-meta" id="completedPaymentsAmount">$0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon revenue">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Total Revenue Today</p>
+                        <h3 id="totalRevenueToday">$0</h3>
+                        <p class="stat-card-meta" id="revenueTrend">—</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon average">
+                        <i data-lucide="dollar-sign"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Average Transaction</p>
+                        <h3 id="averageTransaction">$0</h3>
+                        <p class="stat-card-meta" id="transactionCount">0 transactions</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Payments Section -->
+            <div id="pendingPaymentsSection" class="payment-section">
+                <div class="section-header">
+                    <h2>Pending Payments <span class="section-badge" id="pendingBadge">0</span></h2>
+                </div>
+                <div class="payment-cards-grid" id="pendingPaymentsGrid">
+                    <!-- Pending payment cards will be added here dynamically -->
+                </div>
+            </div>
+
+            <!-- Completed Payments Section -->
+            <div id="completedPaymentsSection" class="payment-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Completed Payments Today <span class="section-badge" id="completedBadge">0</span></h2>
+                </div>
+                <div class="payment-cards-grid" id="completedPaymentsGrid">
+                    <!-- Completed payment cards will be added here dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="content-section">
+            <div class="reports-header">
+                <div>
+                    <h1>Reports</h1>
+                    <p class="reports-subtitle" id="reportsSubtitle">Overview of salon performance</p>
+                </div>
+                <div class="report-date-range-selector">
+                    <button class="date-range-chip active" data-range="today">
+                        <i data-lucide="calendar-days"></i>
+                        <span>Today</span>
+                    </button>
+                    <button class="date-range-chip" data-range="week">
+                        <i data-lucide="calendar-range"></i>
+                        <span>This Week</span>
+                    </button>
+                    <button class="date-range-chip" data-range="month">
+                        <i data-lucide="calendar"></i>
+                        <span>This Month</span>
+                    </button>
+                    <button class="date-range-chip" data-range="custom">
+                        <i data-lucide="calendar-search"></i>
+                        <span>Custom</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Custom Date Range Picker (Hidden by default) -->
+            <div class="custom-date-range-panel" id="customDateRangePanel" style="display: none;">
+                <div class="custom-range-inputs">
+                    <div class="filter-calendar-wrapper">
+                        <button type="button" class="date-filter-btn" id="reportFromDateBtn">
+                            <span id="reportFromDateText">From Date</span>
+                            <i data-lucide="calendar"></i>
+                        </button>
+                        <div class="filter-calendar" id="reportFromCalendar">
+                            <div class="calendar-header">
+                                <button type="button" class="calendar-nav-btn" onclick="prevReportFromMonth()">
+                                    <i data-lucide="chevron-left"></i>
+                                </button>
+                                <span class="calendar-month-year" id="reportFromMonthYear">January 2026</span>
+                                <button type="button" class="calendar-nav-btn" onclick="nextReportFromMonth()">
+                                    <i data-lucide="chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <div class="calendar-weekday">Sun</div>
+                                <div class="calendar-weekday">Mon</div>
+                                <div class="calendar-weekday">Tue</div>
+                                <div class="calendar-weekday">Wed</div>
+                                <div class="calendar-weekday">Thu</div>
+                                <div class="calendar-weekday">Fri</div>
+                                <div class="calendar-weekday">Sat</div>
+                            </div>
+                            <div class="calendar-days" id="reportFromDays"></div>
+                        </div>
+                    </div>
+                    <span class="date-separator">to</span>
+                    <div class="filter-calendar-wrapper">
+                        <button type="button" class="date-filter-btn" id="reportToDateBtn">
+                            <span id="reportToDateText">To Date</span>
+                            <i data-lucide="calendar"></i>
+                        </button>
+                        <div class="filter-calendar" id="reportToCalendar">
+                            <div class="calendar-header">
+                                <button type="button" class="calendar-nav-btn" onclick="prevReportToMonth()">
+                                    <i data-lucide="chevron-left"></i>
+                                </button>
+                                <span class="calendar-month-year" id="reportToMonthYear">January 2026</span>
+                                <button type="button" class="calendar-nav-btn" onclick="nextReportToMonth()">
+                                    <i data-lucide="chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <div class="calendar-weekday">Sun</div>
+                                <div class="calendar-weekday">Mon</div>
+                                <div class="calendar-weekday">Tue</div>
+                                <div class="calendar-weekday">Wed</div>
+                                <div class="calendar-weekday">Thu</div>
+                                <div class="calendar-weekday">Fri</div>
+                                <div class="calendar-weekday">Sat</div>
+                            </div>
+                            <div class="calendar-days" id="reportToDays"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="applyCustomReportRange()">
+                        <i data-lucide="check"></i>
+                        <span>Apply</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reports Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon appointments">
+                        <i data-lucide="calendar-check"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Appointments Today</p>
+                        <h3 id="reportTodayAppointments">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon completed">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Completed Today</p>
+                        <h3 id="reportCompletedServices">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon sales">
+                        <i data-lucide="dollar-sign"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Sales Today</p>
+                        <h3 id="reportTodaySales">$0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-icon transactions">
+                        <i data-lucide="receipt"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <p class="stat-card-label">Total Transactions</p>
+                        <h3 id="reportTotalTransactions">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Popularity Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Service Popularity</h2>
+                    <span class="chart-subtitle" id="chartDateRange">Total bookings per service</span>
+                </div>
+                <div id="servicePopularityChart" class="service-chart">
+                    <!-- Chart will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Management Section -->
+        <section id="services" class="content-section">
+            <div class="services-header">
+                <div>
+                    <h1>Services</h1>
+                    <p class="services-count" id="servicesCount">0 services</p>
+                </div>
+                <button id="addServiceBtn" class="btn btn-primary">
+                    <i data-lucide="plus"></i><span>Add Service</span>
+                </button>
+            </div>
+
+            <div class="services-grid" id="servicesGrid">
+                <!-- Services will be rendered here -->
+            </div>
+        </section>
+
+        <!-- Data Export Section -->
+        <section id="export" class="content-section">
+            <div class="export-header">
+                <div>
+                    <h1>Data Export</h1>
+                    <p class="export-subtitle">Backup and export your salon data</p>
+                </div>
+            </div>
+
+            <div class="export-grid">
+                <div class="export-card">
+                    <div class="export-icon customers-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="export-content">
+                        <h3>Customers</h3>
+                        <p>Export all customer data including names, contacts, and notes</p>
+                        <button class="btn btn-primary" onclick="exportCustomers()">
+                            <i data-lucide="download"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="export-card">
+                    <div class="export-icon appointments-icon">
+                        <i data-lucide="calendar"></i>
+                    </div>
+                    <div class="export-content">
+                        <h3>Appointments</h3>
+                        <p>Export all appointments with dates, services, and status</p>
+                        <button class="btn btn-primary" onclick="exportAppointments()">
+                            <i data-lucide="download"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="export-card">
+                    <div class="export-icon transactions-icon">
+                        <i data-lucide="credit-card"></i>
+                    </div>
+                    <div class="export-content">
+                        <h3>Transactions</h3>
+                        <p>Export payment records and revenue data</p>
+                        <button class="btn btn-primary" onclick="exportTransactions()">
+                            <i data-lucide="download"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="export-card export-all">
+                    <div class="export-icon all-icon">
+                        <i data-lucide="archive"></i>
+                    </div>
+                    <div class="export-content">
+                        <h3>Export All Data</h3>
+                        <p>Download a complete backup of all salon data</p>
+                        <button class="btn btn-primary" onclick="exportAllData()">
+                            <i data-lucide="download"></i>
+                            <span>Export All</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content receipt">
+            <span class="close">&times;</span>
+            <div class="receipt-header">
+                <h2>Payment Receipt</h2>
+            </div>
+            <div class="receipt-body">
+                <div class="receipt-row">
+                    <span>Transaction ID:</span>
+                    <span id="receiptTxnId"></span>
+                </div>
+                <div class="receipt-row">
+                    <span>Customer:</span>
+                    <span id="receiptCustomer"></span>
+                </div>
+                <div class="receipt-row">
+                    <span>Service:</span>
+                    <span id="receiptService"></span>
+                </div>
+                <div class="receipt-row">
+                    <span>Date & Time:</span>
+                    <span id="receiptDateTime"></span>
+                </div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-row total">
+                    <span>Total Amount:</span>
+                    <span id="receiptAmount"></span>
+                </div>
+            </div>
+            <div class="receipt-footer">
+                <p>Thank you for your visit!</p>
+                <button class="btn btn-primary" onclick="closeReceiptModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Appointment Modal -->
+    <div id="newAppointmentModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeNewAppointmentModal()">&times;</span>
+            <h2>New Appointment</h2>
+            <form id="appointmentForm">
+                <div class="form-group">
+                    <label for="appointmentCustomer">Customer</label>
+                    <div class="custom-dropdown" id="customerDropdownContainer">
+                        <button type="button" class="custom-dropdown-btn" id="customerDropdownBtn">
+                            <span id="selectedCustomerText">Select Customer</span>
+                            <i data-lucide="chevron-down"></i>
+                        </button>
+                    <div class="custom-dropdown-menu" id="customerDropdownMenu">
+                            <!-- Customer options will be populated here -->
+                        </div>
+                    </div>
+                    <input type="hidden" id="appointmentCustomer" required>
+                    <div class="customer-notes-display" id="customerNotesDisplay" style="display: none;">
+                        <i data-lucide="info"></i>
+                        <span id="customerNotesText"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Services</label>
+                    <div class="service-checkboxes" id="serviceCheckboxes">
+                        <label class="service-checkbox">
+                            <input type="checkbox" name="service" value="Haircut" data-price="30">
+                            <span class="service-label">
+                                <span class="service-name">Haircut</span>
+                                <span class="service-price">$30</span>
+                            </span>
+                        </label>
+                        <label class="service-checkbox">
+                            <input type="checkbox" name="service" value="Massage" data-price="60">
+                            <span class="service-label">
+                                <span class="service-name">Massage</span>
+                                <span class="service-price">$60</span>
+                            </span>
+                        </label>
+                        <label class="service-checkbox">
+                            <input type="checkbox" name="service" value="Facial" data-price="45">
+                            <span class="service-label">
+                                <span class="service-name">Facial</span>
+                                <span class="service-price">$45</span>
+                            </span>
+                        </label>
+                        <label class="service-checkbox">
+                            <input type="checkbox" name="service" value="Manicure" data-price="25">
+                            <span class="service-label">
+                                <span class="service-name">Manicure</span>
+                                <span class="service-price">$25</span>
+                            </span>
+                        </label>
+                        <label class="service-checkbox">
+                            <input type="checkbox" name="service" value="Pedicure" data-price="30">
+                            <span class="service-label">
+                                <span class="service-name">Pedicure</span>
+                                <span class="service-price">$30</span>
+                            </span>
+                        </label>
+                        <label class="service-checkbox">
+                            <input type="checkbox" name="service" value="Hair Coloring" data-price="80">
+                            <span class="service-label">
+                                <span class="service-name">Hair Coloring</span>
+                                <span class="service-price">$80</span>
+                            </span>
+                        </label>
+                        <label class="service-checkbox">
+                            <input type="checkbox" name="service" value="Spa Treatment" data-price="100">
+                            <span class="service-label">
+                                <span class="service-name">Spa Treatment</span>
+                                <span class="service-price">$100</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="appointmentDate">Date</label>
+                        <div class="custom-calendar-wrapper">
+                            <button type="button" class="custom-dropdown-btn" id="appointmentDateDisplay">
+                                <span id="selectedDateText">Select Date</span>
+                                <i data-lucide="calendar"></i>
+                            </button>
+                            <input type="hidden" id="appointmentDate" required>
+                            <div class="custom-calendar" id="customCalendar">
+                                <div class="calendar-header">
+                                    <button type="button" class="calendar-nav-btn" id="prevMonth">
+                                        <i data-lucide="chevron-left"></i>
+                                    </button>
+                                    <span class="calendar-month-year" id="calendarMonthYear">January 2024</span>
+                                    <button type="button" class="calendar-nav-btn" id="nextMonth">
+                                        <i data-lucide="chevron-right"></i>
+                                    </button>
+                                </div>
+                                <div class="calendar-weekdays">
+                                    <div class="calendar-weekday">Sun</div>
+                                    <div class="calendar-weekday">Mon</div>
+                                    <div class="calendar-weekday">Tue</div>
+                                    <div class="calendar-weekday">Wed</div>
+                                    <div class="calendar-weekday">Thu</div>
+                                    <div class="calendar-weekday">Fri</div>
+                                    <div class="calendar-weekday">Sat</div>
+                                </div>
+                                <div class="calendar-days" id="calendarDays">
+                                    <!-- Calendar days will be generated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentTime">Time</label>
+                        <div class="custom-time-wrapper">
+                            <button type="button" class="custom-dropdown-btn" id="appointmentTimeDisplay">
+                                <span id="selectedTimeText">Select Time</span>
+                                <i data-lucide="clock"></i>
+                            </button>
+                            <input type="hidden" id="appointmentTime" required>
+                            <div class="custom-time-picker" id="customTimePicker">
+                                <div class="time-slots" id="timeSlots">
+                                    <!-- Time slots will be generated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="total-price-display">
+                    <span>Total</span>
+                    <span class="total-amount" id="totalAmount">$0</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeNewAppointmentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Book Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Customer Modal -->
+    <div id="addCustomerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddCustomerModal()">&times;</span>
+            <h2 id="customerModalTitle">New Customer</h2>
+            <form id="customerForm">
+                <div class="form-group">
+                    <label for="customerName">Full Name</label>
+                    <input type="text" id="customerName" required placeholder="Enter customer name">
+                </div>
+                <div class="form-group">
+                    <label for="customerContact">Contact Number</label>
+                    <input type="tel" id="customerContact" placeholder="0xxx-xxx-xxxx" maxlength="13">
+                </div>
+                <div class="form-group">
+                    <label for="customerNotes">Notes</label>
+                    <textarea id="customerNotes" placeholder="Enter preferences, allergies, or special requests..." rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddCustomerModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customer History Modal -->
+    <div id="customerHistoryModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeCustomerHistoryModal()">&times;</span>
+            <h2 id="customerHistoryName">Customer History</h2>
+            <div class="customer-history-content">
+                <div class="customer-history-stats">
+                    <div class="history-stat">
+                        <span class="stat-label">Total Appointments</span>
+                        <span class="stat-value" id="historyTotalAppointments">0</span>
+                    </div>
+                    <div class="history-stat">
+                        <span class="stat-label">Total Spent</span>
+                        <span class="stat-value" id="historyTotalSpent">$0</span>
+                    </div>
+                    <div class="history-stat">
+                        <span class="stat-label">Customer Since</span>
+                        <span class="stat-value" id="historyCustomerSince">-</span>
+                    </div>
+                </div>
+                <div class="customer-notes-section" id="historyNotesSection" style="display: none;">
+                    <h3>Notes</h3>
+                    <p id="historyCustomerNotes"></p>
+                </div>
+                <div class="history-list-container">
+                    <h3>Appointment History</h3>
+                    <div id="customerHistoryList">
+                        <!-- History items will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- End of Day Summary Modal -->
+    <div id="eodModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEODModal()">&times;</span>
+            <h2>End of Day Summary</h2>
+            <div class="eod-summary">
+                <div class="eod-row">
+                    <span>Total Appointments:</span>
+                    <span id="eodTotalAppointments">0</span>
+                </div>
+                <div class="eod-row">
+                    <span>Completed Services:</span>
+                    <span id="eodCompletedServices">0</span>
+                </div>
+                <div class="eod-row">
+                    <span>Total Revenue:</span>
+                    <span id="eodTotalRevenue">$0</span>
+                </div>
+                <div class="eod-divider"></div>
+                <p>All completed appointments have been archived.</p>
+                <button class="btn btn-primary" onclick="closeEODModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Modal (Add/Edit) -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeServiceModal()">&times;</span>
+            <h2 id="serviceModalTitle">Add Service</h2>
+            <form id="serviceForm">
+                <input type="hidden" id="serviceId">
+                <div class="form-group">
+                    <label for="serviceName">Service Name</label>
+                    <input type="text" id="serviceName" required placeholder="e.g., Haircut, Massage">
+                </div>
+                <div class="form-group">
+                    <label for="servicePrice">Price ($)</label>
+                    <input type="number" id="servicePrice" required min="0" step="0.01" placeholder="0.00">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeServiceModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="serviceSubmitBtn">Add Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Picker Backdrop for Mobile -->
+    <div id="pickerBackdrop" class="picker-backdrop"></div>
+
+    <!-- Loading Spinner Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loadingMessage">Processing...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
